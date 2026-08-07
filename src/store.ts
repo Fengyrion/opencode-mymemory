@@ -149,7 +149,10 @@ export async function acquireCrossProcessFileLock(
         }
       };
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+      const code = (error as NodeJS.ErrnoException).code;
+      // Windows：高频锁创建/删除时 Defender/文件系统会瞬时锁定路径，wx 偶发 EPERM/EACCES
+      // （非 EEXIST 也不应视为失败——与 EEXIST 同样走重试，瞬时现象下一轮即恢复）
+      if (code !== "EEXIST" && code !== "EPERM" && code !== "EACCES") throw error;
       if (await reapAbandonedLock(lockFile, staleMs)) continue;
       if (Date.now() - startedAt >= timeoutMs) throw new FileLockTimeoutError(lockFile);
       await new Promise((resolve) => setTimeout(resolve, 20 + Math.floor(Math.random() * 40)));

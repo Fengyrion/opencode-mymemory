@@ -8,7 +8,9 @@ import { tmpdir } from "os";
 import { promises as fs } from "fs";
 import type { PluginInput } from "@opencode-ai/plugin";
 
-const tmpMem = process.env.OPENCODE_PI_MEMORY_DIR ?? join(tmpdir(), `mymem-snap-${Date.now()}`);
+// 独立临时目录（不复用可能残留的 env —— bun 单进程共享模块缓存，其他测试文件的
+// 顶层 env 覆盖会影响这里；工厂会在 beforeAll 里按当前 env 重新解析 MEM_DIR）
+const tmpMem = join(tmpdir(), `mymem-snap-${Date.now()}`);
 process.env.OPENCODE_PI_MEMORY_DIR = tmpMem;
 
 type Hooks = Awaited<ReturnType<(typeof import("../src/mymemory"))["default"]>>;
@@ -17,6 +19,8 @@ const slugA = "project-a";
 const slugB = "project-b";
 
 beforeAll(async () => {
+  // 防御：其他测试文件顶层可能已覆盖 env；每次工厂调用前重设，确保 MEM_DIR 指向本文件目录
+  process.env.OPENCODE_PI_MEMORY_DIR = tmpMem;
   const mod = await import("../src/mymemory");
   // mock client：session.get 按 sessionID 返回不同项目的 directory
   const sessions: Record<string, string> = {

@@ -60,6 +60,8 @@ describe("integration: auto-distillation pipeline (real LLM)", () => {
   let hooks!: Hooks;
 
   beforeAll(async () => {
+    // 防御：bun 单进程共享模块缓存，其他测试文件可能覆盖过 env；每次工厂调用前重设
+    process.env.OPENCODE_PI_MEMORY_DIR = tmpMem;
     if (!runLLM) return;
     await fs.mkdir(tmpMem, { recursive: true });
     await fs.writeFile(

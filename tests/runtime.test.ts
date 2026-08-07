@@ -6,9 +6,16 @@ import { promises as fs } from "fs";
 import { fileURLToPath } from "url";
 import * as store from "../src/store";
 
-const memDir = process.env.OPENCODE_PI_MEMORY_DIR ?? join(tmpdir(), `mymem-runtime-${Date.now()}`);
+// 独立临时目录（不复用可能残留的 env —— 见 snapshot.test.ts 同款注释）
+const memDir = join(tmpdir(), `mymem-runtime-${Date.now()}`);
 const projectDir = join(memDir, "workspace", "当前项目");
 process.env.OPENCODE_PI_MEMORY_DIR = memDir;
+
+// bun 单进程共享模块缓存：其他测试文件（如 integration.test.ts）顶层会覆盖 env，
+// 而 MEM_DIR 在插件工厂调用时（applyMemoryDir）才解析 —— 每个测试前重设 env 保证自洽。
+beforeEach(() => {
+  process.env.OPENCODE_PI_MEMORY_DIR = memDir;
+});
 
 const mod = await import("../src/mymemory");
 const originalFetch = globalThis.fetch;

@@ -1,0 +1,38 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Inter, Segoe UI, sans-serif","lineColor":"#475569","primaryTextColor":"#0f172a"},"flowchart":{"curve":"basis","htmlLabels":true,"nodeSpacing":34,"rankSpacing":44}}}%%
+flowchart TB
+    USER["1. You work with OpenCode"]
+    MANUAL["You explicitly say “remember this”<br/>The memory is created locally"]
+    AUTO["Automatic distillation<br/>Off by default; runs while idle after opt-in"]
+    OFF["Leave it off<br/>No automatic processing or upload"]
+    REMOTE["Optional model endpoint<br/>the only potentially networked step"]
+    CHECK["Classify, deduplicate<br/>and apply safety checks locally"]
+    STORE["2. Local memory notebook<br/>global · project · daily<br/>profile · scratchpad"]
+    ARCHIVE["Optional archival<br/>ARCHIVE.md keeps originals<br/>searchable · recoverable"]
+    INJECT["3. Bring memory into a new session<br/>within a fixed 16K-character budget"]
+    SEARCH["Ask about past work<br/>text matching + CJK-aware BM25"]
+    AGENT["4. The agent continues<br/>less repetition · fewer rediscoveries"]
+
+    USER -- "Explicit memory" --> MANUAL --> CHECK
+    USER -- "Ordinary conversation" --> AUTO
+    AUTO -- "Not enabled (default)" --> OFF
+    AUTO -. "HTTPS only after explicit opt-in" .-> REMOTE
+    REMOTE -. "returns memory candidates only" .-> CHECK
+    CHECK --> STORE
+    STORE -- "active memory is long and archival is enabled" --> ARCHIVE
+    STORE --> INJECT
+    STORE --> SEARCH
+    ARCHIVE --> INJECT
+    ARCHIVE --> SEARCH
+    INJECT --> AGENT
+    SEARCH --> AGENT
+
+    classDef user fill:#dbeafe,stroke:#2563eb,color:#0f172a,stroke-width:2px;
+    classDef local fill:#dcfce7,stroke:#16a34a,color:#0f172a,stroke-width:2px;
+    classDef remote fill:#fee2e2,stroke:#dc2626,color:#0f172a,stroke-width:2px;
+    classDef neutral fill:#f8fafc,stroke:#64748b,color:#0f172a;
+    classDef optional fill:#fef3c7,stroke:#d97706,color:#0f172a,stroke-width:2px;
+    class USER,AGENT user;
+    class STORE,INJECT,SEARCH local;
+    class REMOTE remote;
+    class MANUAL,AUTO,OFF,CHECK neutral;
+    class ARCHIVE optional;

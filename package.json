@@ -1,0 +1,35 @@
+{
+  "name": "opencode-mymemory",
+  "version": "0.2.0",
+  "description": "Local-first persistent memory plugin for OpenCode with explicit tools, stable context injection, and opt-in LLM distillation.",
+  "keywords": ["opencode", "plugin", "memory", "persistent-memory", "auto-distillation"],
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "bun@1.3.14",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Fengyrion/opencode-mymemory.git"
+  },
+  "homepage": "https://github.com/Fengyrion/opencode-mymemory",
+  "bugs": {
+    "url": "https://github.com/Fengyrion/opencode-mymemory/issues"
+  },
+  "main": "./dist/mymemory.js",
+  "exports": "./dist/mymemory.js",
+  "files": ["dist", "src", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "bun build src/mymemory.ts --target=bun --format=esm --outfile=dist/mymemory.js",
+    "test": "bun test tests/",
+    "test:llm": "bun test tests/integration.test.ts",
+    "typecheck": "bun x --bun tsc --noEmit",
+    "check": "bun run typecheck && bun test tests/ && bun run build",
+    "prepack": "bun run build"
+  },
+  "devDependencies": {
+    "@opencode-ai/plugin": "1.18.14",
+    "@types/bun": "^1.3.14",
+    "@types/node": "^26.0.0",
+    "typescript": "5.9.3"
+  },
+  "engines": { "bun": ">=1.3.14" }
+}

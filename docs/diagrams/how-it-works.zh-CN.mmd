@@ -1,0 +1,38 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Inter, Segoe UI, Microsoft YaHei, sans-serif","lineColor":"#475569","primaryTextColor":"#0f172a"},"flowchart":{"curve":"basis","htmlLabels":true,"nodeSpacing":34,"rankSpacing":44}}}%%
+flowchart TB
+    USER["① 用户与 OpenCode 对话"]
+    MANUAL["明确说“请记住”<br/>本机直接形成记忆"]
+    AUTO["自动提炼<br/>默认关闭；开启后在会话空闲运行"]
+    OFF["保持关闭<br/>不自动处理，也不发送对话"]
+    REMOTE["可选模型服务<br/>唯一可能联网的步骤"]
+    CHECK["本机分类、去重<br/>并执行安全检查"]
+    STORE["② 本地记忆库<br/>全局 · 项目 · 日志<br/>画像 · 待办"]
+    ARCHIVE["可选归档<br/>ARCHIVE.md 保留原文<br/>可搜索 · 可恢复"]
+    INJECT["③ 新会话自动带回<br/>固定 16K 字符预算"]
+    SEARCH["用户询问旧事<br/>文字匹配 + 中文 BM25"]
+    AGENT["④ Agent 接着工作<br/>少解释 · 少重复 · 少踩坑"]
+
+    USER -- "手工记忆" --> MANUAL --> CHECK
+    USER -- "普通对话" --> AUTO
+    AUTO -- "未开启（默认）" --> OFF
+    AUTO -. "显式开启后才通过 HTTPS" .-> REMOTE
+    REMOTE -. "只返回候选记忆" .-> CHECK
+    CHECK --> STORE
+    STORE -- "活动记忆过长且归档已开启" --> ARCHIVE
+    STORE --> INJECT
+    STORE --> SEARCH
+    ARCHIVE --> INJECT
+    ARCHIVE --> SEARCH
+    INJECT --> AGENT
+    SEARCH --> AGENT
+
+    classDef user fill:#dbeafe,stroke:#2563eb,color:#0f172a,stroke-width:2px;
+    classDef local fill:#dcfce7,stroke:#16a34a,color:#0f172a,stroke-width:2px;
+    classDef remote fill:#fee2e2,stroke:#dc2626,color:#0f172a,stroke-width:2px;
+    classDef neutral fill:#f8fafc,stroke:#64748b,color:#0f172a;
+    classDef optional fill:#fef3c7,stroke:#d97706,color:#0f172a,stroke-width:2px;
+    class USER,AGENT user;
+    class STORE,INJECT,SEARCH local;
+    class REMOTE remote;
+    class MANUAL,AUTO,OFF,CHECK neutral;
+    class ARCHIVE optional;

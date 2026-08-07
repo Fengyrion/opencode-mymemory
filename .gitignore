@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.tmp-*
+*.tgz
+*.tmp-*
+*.log
+*.opencode-mymemory.lock*
+.DS_Store

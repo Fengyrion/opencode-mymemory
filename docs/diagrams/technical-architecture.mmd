@@ -1,0 +1,48 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Inter, Segoe UI, sans-serif","lineColor":"#475569","primaryTextColor":"#0f172a"},"flowchart":{"curve":"basis","htmlLabels":true,"nodeSpacing":34,"rankSpacing":48}}}%%
+flowchart TB
+    HOST["OpenCode host<br/>config hook: 9 /mymem* commands<br/>13 schema-constrained tools<br/>system.transform · session.compacting · idle event"]
+
+    subgraph BUNDLE["dist/mymemory.js · single release bundle"]
+        direction TB
+        ENTRY["mymemory.ts<br/>plugin entry · orchestration · runtime project context<br/>stable project id → readable hash slug"]
+        SNAPSHOT["Stable snapshot injection<br/>PROFILE → scratchpad → project → daily → global<br/>16K-character hard cap"]
+        DISTILLER["distiller.ts<br/>opt-in extraction · judge · archive digest · profile · handoff<br/>bounded prompts · robust parsing · deterministic guards"]
+        BM25["bm25.ts<br/>substring recall + CJK bigram BM25<br/>lazy index · file-fingerprint invalidation"]
+        STORE["store.ts<br/>shared structural parser · project identity · import/merge<br/>archive/recovery · profile and Skill registry workflows"]
+        TX["Persistence boundary<br/>in-process queue + cross-process lock<br/>temporary file + atomic replacement<br/>ordered, recoverable multi-file workflows"]
+
+        ENTRY --> SNAPSHOT
+        ENTRY --> DISTILLER
+        ENTRY --> BM25
+        ENTRY --> STORE
+        DISTILLER --> STORE
+        STORE --> TX
+    end
+
+    subgraph DATA["Local source of truth · ~/.opencode-memory/"]
+        direction TB
+        ACTIVE["MEMORY.md · PROFILE.md · SCRATCHPAD.md<br/>daily/YYYY-MM-DD.md"]
+        PROJECT["projects/&lt;name&gt;-&lt;id-hash&gt;/<br/>MEMORY.md · ARCHIVE.md"]
+        CONTROL["auto-memory.json · .state.json<br/>skills-registry.json"]
+        RECOVERY["recovery/<br/>deletes · merges · failed Skill registration"]
+    end
+
+    REMOTE["User-configured OpenAI-compatible endpoint<br/>optional HTTPS trust boundary<br/>model output is always treated as untrusted"]
+
+    HOST --> ENTRY
+    TX --> ACTIVE
+    TX --> PROJECT
+    TX --> CONTROL
+    TX --> RECOVERY
+    DISTILLER -. "opt-in HTTPS request; response remains untrusted" .-> REMOTE
+
+    classDef host fill:#dbeafe,stroke:#2563eb,color:#0f172a,stroke-width:2px;
+    classDef core fill:#ede9fe,stroke:#7c3aed,color:#0f172a,stroke-width:2px;
+    classDef safety fill:#fef3c7,stroke:#d97706,color:#0f172a,stroke-width:2px;
+    classDef data fill:#dcfce7,stroke:#16a34a,color:#0f172a,stroke-width:2px;
+    classDef remote fill:#fee2e2,stroke:#dc2626,color:#0f172a,stroke-width:2px;
+    class HOST host;
+    class ENTRY,SNAPSHOT,DISTILLER,BM25,STORE core;
+    class TX safety;
+    class ACTIVE,PROJECT,CONTROL,RECOVERY data;
+    class REMOTE remote;

@@ -96,18 +96,36 @@ const z = tool.schema;
 /* ============================== 路径与常量 ============================== */
 
 /** 记忆存储根目录（可用环境变量覆盖，pi-memory 的 PI_MEMORY_DIR 等价物） */
-const MEM_DIR = process.env.OPENCODE_PI_MEMORY_DIR
-  ? join(process.env.OPENCODE_PI_MEMORY_DIR)
-  : join(homedir(), ".opencode-memory");
+function resolveMemoryDir(): string {
+  return process.env.OPENCODE_PI_MEMORY_DIR
+    ? join(process.env.OPENCODE_PI_MEMORY_DIR)
+    : join(homedir(), ".opencode-memory");
+}
+// 路径常量在插件工厂初始化时（applyMemoryDir）按当前 env 重新解析：
+// bun test 单进程共享模块缓存，若在模块加载时定型，测试文件间 env 竞争会让
+// 后加载文件的读写目录与定型目录不一致（CI flaky 根因）。生产仅初始化一次，无行为变化。
+let MEM_DIR = resolveMemoryDir();
 /** 注入模式（pi-memory 的 PI_MEMORY_SNAPSHOT 等价物）：stable=检查点快照（默认，KV 缓存友好）；per-turn=每轮重建 */
 const SNAPSHOT_MODE: "stable" | "per-turn" = process.env.OPENCODE_PI_MEMORY_SNAPSHOT === "per-turn" ? "per-turn" : "stable";
-const MEMORY_FILE = join(MEM_DIR, "MEMORY.md");
-const SCRATCH_FILE = join(MEM_DIR, "SCRATCHPAD.md");
-const PROFILE_FILE = join(MEM_DIR, "PROFILE.md");
-const STATE_FILE = join(MEM_DIR, ".state.json");
-const DAILY_DIR = join(MEM_DIR, "daily");
-const RECOVERY_DIR = join(MEM_DIR, "recovery");
-const AUTO_CONFIG_FILE = join(MEM_DIR, "auto-memory.json");
+let MEMORY_FILE = join(MEM_DIR, "MEMORY.md");
+let SCRATCH_FILE = join(MEM_DIR, "SCRATCHPAD.md");
+let PROFILE_FILE = join(MEM_DIR, "PROFILE.md");
+let STATE_FILE = join(MEM_DIR, ".state.json");
+let DAILY_DIR = join(MEM_DIR, "daily");
+let RECOVERY_DIR = join(MEM_DIR, "recovery");
+let AUTO_CONFIG_FILE = join(MEM_DIR, "auto-memory.json");
+
+/** 按当前 env 重新解析记忆目录及派生路径（插件工厂初始化时调用） */
+function applyMemoryDir(): void {
+  MEM_DIR = resolveMemoryDir();
+  MEMORY_FILE = join(MEM_DIR, "MEMORY.md");
+  SCRATCH_FILE = join(MEM_DIR, "SCRATCHPAD.md");
+  PROFILE_FILE = join(MEM_DIR, "PROFILE.md");
+  STATE_FILE = join(MEM_DIR, ".state.json");
+  DAILY_DIR = join(MEM_DIR, "daily");
+  RECOVERY_DIR = join(MEM_DIR, "recovery");
+  AUTO_CONFIG_FILE = join(MEM_DIR, "auto-memory.json");
+}
 const COMPRESSION_THRESHOLD_MIN = 1_000;
 const COMPRESSION_THRESHOLD_MAX = 10_000_000;
 
@@ -2538,6 +2556,8 @@ function createMemoryStatus(project: RuntimeProjectContext) {
 /* ============================== Hooks ============================== */
 
 const plugin: Plugin = async (input) => {
+  // 每次插件初始化按当前 env 解析记忆目录（测试隔离；生产仅初始化一次）
+  applyMemoryDir();
   const client = input.client;
   const projectDirectory = input.worktree || input.directory;
   const projectID = input.project?.id;
